@@ -1,5 +1,6 @@
 package ph.edu.comteq.jokesapiclient
 
+import android.R.attr.id
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -49,4 +50,31 @@ class JokesViewModel : ViewModel() {
             }
         }
     }
+    fun deleteJoke(id: Int) {
+        viewModelScope.launch {
+            try {
+                api.deleteJoke(id)
+                getJokes()
+            } catch (e: Exception) {
+                _uiState.value = JokesUiState.Error(
+                    "Failed to delete joke: ${e.message ?: "Unknown error"}"
+                )
+            }
+        }
+    }
+    fun updateJoke(id: Int,setup:String,punchline: String) {
+        viewModelScope.launch {
+            try {
+                var updateJoke = Joke(id = id, setup = setup, punchline = punchline)
+                api.updateJoke(id, updateJoke)
+                getJokes()
+            } catch (e: Exception) {
+                _uiState.value = JokesUiState.Error(
+                    "Failed to update joke: ${e.message ?: "Unknown error"}"
+                )
+            }
+        }
+    }
 }
+
+
